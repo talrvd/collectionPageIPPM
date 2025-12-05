@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Premium Devices Collection</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ---------------------------------- */
+    /* 1. Variables & Reset               */
+    /* ---------------------------------- */
+    :root {
+      /* --- DARK MODE (Default) --- */
+      --bg: #000000;              
+      --card-bg: #1c1c1e;         
+      --text-main: #f5f5f7;       
+      --text-muted: #86868b;
+      --accent: #0071e3;          
+      --border: #424245;
+      --input-bg: #1c1c1e;
+      --input-text: #ffffff;
+      --modal-bg: rgba(0, 0, 0, 0.95); 
+      --radius: 18px;
+      --font-main: 'Heebo', sans-serif;
+      --shadow-card: 0 10px 30px rgba(0,0,0,0.5);
+      --battery-good: #34c759;
+      --battery-low: #ff9500;
+      --battery-bad: #ff3b30;
+    }
+
+    [data-theme="light"] {
+      /* --- LIGHT MODE --- */
+      --bg: #fbfbfd;              
+      --card-bg: #ffffff;         
+      --text-main: #1d1d1f;       
+      --text-muted: #86868b;
+      --accent: #0071e3;
+      --border: #d2d2d7;
+      --input-bg: #ffffff;
+      --input-text: #1d1d1f;
+      --modal-bg: rgba(255, 255, 255, 0.95);
+      --shadow-card: 0 4px 20px rgba(0,0,0,0.08);
+      --battery-good: #34c759;
+      --battery-low: #ff9500;
+      --battery-bad: #ff3b30;
+    }
+
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      transition: background 0.3s, color 0.3s;
+      min-height: 100vh;
+    }
+
+    /* ---------------------------------- */
+    /* 2. Scrollbar Styling FIX (Unchanged) */
+    /* ---------------------------------- */
+    ::-webkit-scrollbar { width: 12px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb {
+        background: var(--border); 
+        border-radius: 6px;
+        border: 3px solid var(--bg); 
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* ---------------------------------- */
+    /* 3. Layout & Header & Grid */
+    /* ---------------------------------- */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 60px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+    .brand p { margin: 5px 0 0; color: var(--text-muted); font-size: 17px; font-weight: 400; }
+    .theme-toggle {
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; font-size: 18px; width: 44px; height: 44px; border-radius: 50%;
+      transition: 0.3s; display: flex; align-items: center; justify-content: center;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .devices-grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+    
+    /* Card Styles (Unchanged) */
+    .device-card {
+      background: var(--card-bg); border-radius: var(--radius); overflow: hidden; 
+      cursor: pointer; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+      position: relative; box-shadow: var(--shadow-card); border: 1px solid transparent;
+      display: flex; flex-direction: row; align-items: stretch; min-height: 250px; 
+    }
+    [data-theme="light"] .device-card { border: 1px solid var(--border); }
+    .device-card:hover { transform: scale(1.005); border-color: var(--accent); }
+    .card-image-wrapper {
+      width: 40%; max-width: 300px; padding: 10px; background: transparent;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; 
+    }
+    .card-image-wrapper img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3)); transition: transform 0.5s ease;
+    }
+    
+    /* Modal Image Styles (New/Reverted) */
+    .modal-product-image {
+        max-width: 90%; 
+        max-height: 300px; 
+        display: block; 
+        margin: 0 auto; 
+        object-fit: contain;
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+    }
+
+    .device-card:hover .card-image-wrapper img { transform: scale(1.05); }
+    .card-content {
+      padding: 30px; flex-grow: 1; display: flex; flex-direction: column;
+      justify-content: space-between; text-align: right;
+    }
+    .device-name { font-size: 24px; font-weight: 600; margin: 0 0 8px; color: var(--text-main); }
+    .detail-row {
+        display: flex; gap: 20px; align-items: center; margin-bottom: 25px;
+        flex-direction: row-reverse; justify-content: flex-end; font-size: 15px; color: var(--text-muted);
+    }
+    .detail-item { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+    .detail-item i { font-size: 16px; color: var(--text-muted); }
+    .color-dot {
+      width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--border); 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .battery-health-low { color: var(--battery-low); }
+    .battery-health-good { color: var(--battery-good); }
+    .battery-health-bad { color: var(--battery-bad); }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-top: 15px; margin-top: auto; border-top: 1px solid var(--border);
+    }
+    .price-tag { font-size: 28px; font-weight: 700; color: var(--text-main); line-height: 1; }
+    .buy-text {
+      font-size: 16px; color: var(--accent); font-weight: 500; display: flex;
+      align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid var(--accent);
+      border-radius: 6px; transition: background 0.2s, color 0.2s;
+    }
+    .device-card:hover .buy-text { background: var(--accent); color: white; }
+
+    /* ---------------------------------- */
+    /* 4. MODAL REDESIGN - SCROLL FIX IMPLEMENTATION */
+    /* ---------------------------------- */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.4); 
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+    .modal-window {
+      background: var(--modal-bg); 
+      border: 1px solid var(--border);
+      width: 95%; 
+      max-width: 900px;
+      border-radius: 24px;
+      padding: 0; 
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      /* 🌟🌟🌟 FIX 1: Set a fixed height that we can manage with flex 🌟🌟🌟 */
+      height: 90vh; 
+      max-height: 90vh; 
+      overflow-y: hidden; 
+      overflow-x: hidden; 
+    }
+    .modal-overlay.is-open .modal-window { transform: scale(1); }
+    
+    /* Close button for Modal */
+    .modal-close {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        font-size: 30px;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--text-muted);
+        background: transparent;
+        border: none;
+        padding: 5px;
+        transition: color 0.2s;
+        z-index: 1010;
+    }
+    .modal-close:hover {
+        color: var(--accent);
+    }
+
+
+    .product-page-content {
+        display: flex;
+        flex-direction: row-reverse; 
+        width: 100%;
+        height: 100%; /* 🌟🌟🌟 FIX 2: Ensure the flex container fills the window height 🌟🌟🌟 */
+    }
+
+    .product-form-area {
+        width: 38%; 
+        max-width: 350px; 
+        flex-shrink: 0;
+        padding: 40px 30px;
+        background: var(--bg); 
+        border-radius: 0 var(--radius) var(--radius) 0;
+        border-left: 1px solid var(--border);
+        position: relative;
+        overflow-y: auto; 
+        min-height: 0; /* 🌟🌟🌟 FIX 3: Critical for flex children with overflow:auto 🌟🌟🌟 */
+    }
+
+    .product-details-area {
+        flex-grow: 1;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        background: var(--card-bg); 
+        border-radius: var(--radius) 0 0 var(--radius);
+        /* The core scrolling area: */
+        overflow-y: auto; 
+        min-height: 0; /* 🌟🌟🌟 FIX 3: Critical for flex children with overflow:auto 🌟🌟🌟 */
+    }
+    
+    /* ---------------------------------- */
+    /* 5. FORM IMPROVEMENTS (Unchanged) */
+    /* ---------------------------------- */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-main);
+    }
+    .input-icon-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    /* Icon positioning */
+    .input-icon-wrapper i {
+        position: absolute;
+        right: 15px; /* RTL positioning */
+        color: var(--text-muted);
+        font-size: 18px;
+        transition: color 0.2s;
+        pointer-events: none; /* Don't interfere with clicks */
+    }
+    .form-input {
+        width: 100%;
+        padding: 12px 40px 12px 12px; /* Adjust padding for icon (right: icon, left: text) */
+        background: var(--input-bg);
+        color: var(--input-text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        text-align: right;
+        font-family: 'Heebo', sans-serif;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.4); 
+    }
+    .form-input:focus + i {
+        color: var(--accent);
+    }
+    /* Style for the submit button */
+    .submit-btn {
+        width: 100%;
+        padding: 14px 20px;
+        background-color: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+        margin-top: 25px;
+    }
+    .submit-btn:hover {
+        background-color: #0066cc;
+        transform: translateY(-1px);
+    }
+    /* Form header (for form panel) */
+    .modal-header {
+        text-align: right;
+        margin-bottom: 25px;
+    }
+    .modal-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-main);
+    }
+    .modal-subtitle {
+        font-size: 16px;
+        color: var(--accent);
+        font-weight: 500;
+        display: block;
+        margin-top: 5px;
+    }
+
+    /* Product Hero Section (Updated to remove 3D viewer styles) */
+    .modal-product-name {
+        font-size: 40px; font-weight: 700; margin-top: 20px; margin-bottom: 10px; line-height: 1.1;
+    }
+    .modal-product-price {
+        font-size: 36px; font-weight: 600; color: var(--accent); margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    
+    /* Tabs and Content Sections (Unchanged) */
+    .product-tabs-nav {
+        display: flex; justify-content: flex-end; border-bottom: 1px solid var(--border); margin-top: 30px; margin-bottom: 0; 
+    }
+    .tab-button {
+        background: none; border: none; padding: 10px 15px; font-size: 16px; font-weight: 500; cursor: pointer; color: var(--text-muted); border-bottom: 3px solid transparent; transition: color 0.2s, border-bottom 0.2s; margin-right: 15px; 
+    }
+    .tab-button:first-child { margin-right: 0; }
+    .tab-button.active {
+        color: var(--text-main); border-bottom-color: var(--accent); font-weight: 700;
+    }
+    .content-section {
+        /* Content sections need to remain display block for scrolling fix to work properly within a column flex container */
+        display: none; 
+        padding-top: 20px; 
+        padding-bottom: 20px;
+    }
+    .content-section.active {
+        display: block;
+    }
+    .overview-text h4 {
+        color: var(--text-main); font-size: 20px; font-weight: 700; margin-top: 0; margin-bottom: 10px; border-right: 4px solid var(--accent); padding-right: 10px; display: inline-block;
+    }
+    .overview-text p {
+        line-height: 1.8; color: var(--text-main); font-size: 16px; margin-bottom: 25px;
+    }
+    .overview-highlight {
+        padding: 20px; background: var(--bg); border-radius: 10px; border-right: 4px solid var(--battery-good); margin-bottom: 25px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .highlight-item {
+        display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px;
+    }
+    .highlight-item i {
+        color: var(--accent); font-size: 18px;
+    }
+
+    /* Specs Table Styling (Unchanged) */
+    .specs-table {
+        width: 100%; border-collapse: collapse; text-align: right; font-family: 'Inter', sans-serif;
+    }
+    .specs-table th, .specs-table td {
+        padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 15px;
+    }
+    .specs-table th {
+        width: 40%; color: var(--text-muted); font-weight: 400; text-align: right;
+    }
+    .specs-table td {
+        color: var(--text-main); font-weight: 500;
+    }
+    .specs-table tr:last-child th, .specs-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ---------------------------------- */
+    /* 6. Mobile Responsiveness FIX */
+    /* ---------------------------------- */
+    @media(max-width: 800px) {
+      .modal-window {
+        max-width: 95%;
+        /* 🌟 FIX: Mobile: Allow the modal itself to scroll (since panels don't scroll independently) */
+        height: auto; 
+        max-height: 95vh;
+        border-radius: var(--radius);
+        overflow-y: auto;
+      }
+      .modal-close {
+        top: 10px;
+        left: 10px;
+        font-size: 24px;
+      }
+      .product-page-content {
+          flex-direction: column; 
+          height: auto; /* Allow content to dictate height on mobile */
+      }
+      
+      /* Order Change: Details first, Form second (bottom) */
+      .product-form-area {
+          order: 2; /* Form moves to the bottom */
+          width: 100%;
+          /* Update radius/borders for bottom placement */
+          border-radius: 0 0 var(--radius) var(--radius); 
+          border-left: none;
+          border-top: 1px solid var(--border); 
+          overflow-y: initial; /* Disable independent panel scrolling on mobile */
+          min-height: initial; 
+      }
+      .product-details-area {
+          order: 1; /* Details move to the top */
+          /* Update radius/borders for top placement */
+          border-radius: var(--radius) var(--radius) 0 0; 
+          padding: 20px;
+          overflow-y: initial; /* Disable independent panel scrolling on mobile */
+          min-height: initial;
+      }
+      
+      .modal-product-name { font-size: 30px; }
+      .modal-product-price { font-size: 24px; margin-bottom: 20px; }
+      .modal-product-image { height: 180px; } /* Adjust image size on mobile */
+      .product-tabs-nav { justify-content: flex-start; }
+      .tab-button { margin-right: 10px; padding: 8px 10px; }
+      .specs-table th { width: 50%; }
+      .detail-row { justify-content: flex-start; flex-direction: row; margin-bottom: 15px; }
+      .price-tag { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Rvd Store.</h1>
+        <p>מכשירים נבחרים, איכות ללא פשרות.</p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="החלף נושא">☀️</button>
+    </header>
+
+    <div class="devices-grid" id="devicesGrid">
+      </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-window">
+        <div class="product-page-content">
+            
+            <div class="product-form-area">
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="modal-header">
+                    <h2>רכישה ופרטים</h2>
+                    <span id="formSubtitle" class="modal-subtitle">השאר פרטים ונחזור אליך בהקדם.</span>
+                </div>
+
+                <form id="interestForm" onsubmit="handleFormSubmit(event)">
+                    
+                    <div class="form-group">
+                        <label for="userName">שם מלא</label>
+                        <div class="input-icon-wrapper">
+                            <input type="text" id="userName" class="form-input" placeholder="לדוגמה: משה כהן" required>
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone">מספר טלפון</label>
+                        <div class="input-icon-wrapper">
+                            <input type="tel" id="userPhone" class="form-input" placeholder="05X-XXXXXXX" required>
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userCity">עיר מגורים</label>
+                        <div class="input-icon-wrapper">
+                            <input type="text" id="userCity" class="form-input" placeholder="לדוגמה: תל אביב" required>
+                            <i class="fa-solid fa-city"></i>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="selectedDeviceId" value="">
+                    <button type="submit" class="submit-btn">שלח פנייה</button>
+                </form>
+            </div>
+
+            <div class="product-details-area">
+                <div id="modalProductHero">
+                    </div>
+
+                <div class="product-tabs-nav">
+                    <button class="tab-button active" data-tab="overview" onclick="switchTab('overview')">סקירה כללית</button>
+                    <button class="tab-button" data-tab="specs" onclick="switchTab('specs')">מפרט טכני מלא</button>
+                </div>
+
+                <div class="product-content-sections">
+                    <div id="overviewSection" class="content-section active">
+                        </div>
+                    <div id="specsSection" class="content-section">
+                        </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------------------------------
+    // DATA CONFIGURATION
+    // ----------------------------------------------------
+    const inventory = [
+      // ❗❗❗ ודא כי כל קובצי התמונות (PNG/JPG) נמצאים בנתיב הנכון ❗❗❗
+      // הנתיב: image: "שם_הקובץ_כאן"
+      { id: 1, model: "iPhone 16 Pro Max", color: "Desert Titanium", colorHex: "#C5B295", batteryHealth: 88, storage: 256, price: 3400, image: "image_a3edbd.png" }, // תמונת זהב/מדבר
+      { id: 2, model: "iPhone 16 Pro Max", color: "Black Titanium", colorHex: "#3b3b3b", batteryHealth: 94, storage: 256, price: 3400, image: "image_a3ee1b.png" }, // תמונת שחור/אפור כהה
+      { id: 3, model: "iPhone 16 Pro Max", color: "White Titanium", colorHex: "#f2f2f2", batteryHealth: 94, storage: 256, price: 3400, image: "image_a3edff.png" }, // תמונת לבן
+      { id: 4, model: "iPhone 15 Pro Max", color: "White Titanium", colorHex: "#f0f0f0", batteryHealth: 94, storage: 128, price: 2600, image: "image_a3eddb.png" }, // תמונת לבן
+      { id: 5, model: "iPhone 13 Pro", color: "Sierra Blue", colorHex: "#9bb5ce", batteryHealth: 100, storage: 256, price: 1600, image: "image_a3ede1.png" }, // תמונת כחול
+      { id: 6, model: "iPhone 14 Pro Max", color: "Gold", colorHex: "#fae7cf", batteryHealth: 93, storage: 256, price: 2000, image: "image_a3f0c3.png" }  // תמונת זהב
+    ];
+
+    const grid = document.getElementById('devicesGrid');
+    const modal = document.getElementById('modalOverlay');
+    const themeToggle = document.getElementById('themeToggle');
+    const formSubtitle = document.getElementById('formSubtitle');
+
+    function getBatteryColorClass(health) {
+        if (health >= 90) return 'battery-health-good';
+        if (health >= 85) return 'battery-health-low';
+        return 'battery-health-bad';
+    }
+
+    // ----------------------------------------------------
+    // TAB SWITCHING LOGIC (Unchanged)
+    // ----------------------------------------------------
+    function switchTab(tabName) {
+        document.querySelectorAll('.product-tabs-nav .tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelectorAll('.product-content-sections .content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        document.querySelector(`.tab-button[data-tab="${tabName}"]`).classList.add('active');
+        document.getElementById(`${tabName}Section`).classList.add('active');
+        
+        // Reset scroll for the details panel when switching tabs
+        const detailsArea = document.querySelector('.product-details-area');
+        if (detailsArea) {
+            detailsArea.scrollTop = 0; 
+        }
+    }
+
+
+    // ----------------------------------------------------
+    // HTML GENERATION HELPERS (Unchanged)
+    // ----------------------------------------------------
+    function getOverviewHtml(item) {
+        const batteryClass = getBatteryColorClass(item.batteryHealth);
+
+        return `
+            <div class="overview-highlight">
+                <div class="highlight-item">
+                    <i class="fa-solid fa-star"></i>
+                    מצב המכשיר: <strong style="color: ${batteryClass === 'battery-health-good' ? 'var(--battery-good)' : 'var(--text-main)'}">A+</strong> (במצב כחדש)
+                </div>
+                <div class="highlight-item">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    אחריות: <strong style="color: var(--accent);">שנה מלאה</strong> על ידי היבואן
+                </div>
+                <div class="highlight-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    משלוח: <strong style="color: var(--accent);">חינם</strong> עד הבית
+                </div>
+            </div>
+
+            <div class="overview-text">
+                <h4>סקירה כללית</h4>
+                <p>אנו גאים להציג את דגם ה-${item.model} המהפכני, ששומר על איכות ואמינות ברמה הגבוהה ביותר. מכשיר זה עבר בדיקת בקרת איכות קפדנית של 30 שלבים על ידי מעבדתנו המוסמכת.</p>
+                <p><strong>יתרונות הדגם:</strong> שלדת טיטניום (בדגמי Pro), מערכת מצלמות מתקדמת, וביצועי סוללה אופטימליים. בריאות הסוללה עומדת על ${item.batteryHealth}%, מה שמבטיחה יום שלם של שימוש מוגבר.</p>
+                
+                <h4>תנאי אחריות</h4>
+                <p>המכשיר נמכר כשהוא נקי מחובות ועם אחריות יבואן מלאה לשנה. האחריות מכסה כשלים טכניים ורכיביים (למעט שבר ומגע עם נוזל). אנו מתחייבים לשקיפות מלאה ולשירות הטוב ביותר עבורך.</p>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 50px;">
+                    לורם איפסום דולור סיט אמט, קונסקטורר אדיפיסינג אלית. סת אלמנקום ניסי נון ניבאה. דס איאקוליס וולופטה דיאם. וסטיבולום אט דולור, קראס אגת לקטוס וואלם אשררטיירה. לורם איפסום דולור סיט אמט, קונסקטורר אדיפיסינג אלית. סת אלמנקום ניסי נון ניבאה. דס איאקוליס וולופטה דיאם. וסטיבולום אט דולור, קראס אגת לקטוס וואלם אשררטיירה. לורם איפסום דולור סיט אמט, קונסקטורר אדיפיסינג אלית. סת אלמנקום ניסי נון ניבאה. דס איאקוליס וולופטה דיאם. וסטיבולום אט דולור, קראס אגת לקטוס וואלם אשררטיירה.
+                </p>
+            </div>
+        `;
+    }
+
+    function getSpecsTableHtml(item) {
+        // Dummy specs for illustration
+        const displaySize = item.model.includes('Max') ? '6.7"' : '6.1"'; 
+        const chipset = item.model.includes('16') ? 'A18 Pro' : item.model.includes('15') ? 'A17 Bionic' : 'A16 Bionic';
+
+        return `
+            <table class="specs-table">
+                <tr><th>דגם מעבד</th><td>Apple ${chipset}</td></tr>
+                <tr><th>זיכרון אחסון</th><td>${item.storage} GB</td></tr>
+                <tr><th>צבע</th><td>${item.color}</td></tr>
+                <tr><th>בריאות סוללה</th><td class="${getBatteryColorClass(item.batteryHealth)}">${item.batteryHealth}%</td></tr>
+                <tr><th>גודל מסך</th><td>${displaySize} (OLED ProMotion)</td></tr>
+                <tr><th>רזולוציית מצלמה</th><td>48MP Wide, 12MP Ultra Wide, 12MP Telephoto</td></tr>
+                <tr><th>עמידות במים</th><td>IP68 (עד 6 מטרים ל-30 דקות)</td></tr>
+                <tr><th>קישוריות</th><td>5G, Wi-Fi 6E, Bluetooth 5.3</td></tr>
+                <tr><th>מערכת הפעלה</th><td>iOS 18</td></tr>
+                <tr><th>מידות (גובה X רוחב X עובי)</th><td>159.9mm x 76.7mm x 8.3mm</td></tr>
+                <tr><th>משקל</th><td>221 גרם</td></tr>
+                <tr><th>סוג סוללה</th><td>Lithium-ion מובנית</td></tr>
+                <tr><th>חיבור טעינה</th><td>USB-C</td></tr>
+                <tr><th>טכנולוגיית תצוגה נוספת</th><td>Always-On Display, ProMotion 120Hz</td></tr>
+                <tr><th>זיהוי ביומטרי</th><td>Face ID</td></tr>
+                <tr><th>חיישן LiDAR</th><td>כן</td></tr>
+                <tr><th>חומר מבנה</th><td>טיטניום בדרגה אווירית</td></tr>
+                <tr><th>צבעים נוספים זמינים</th><td>טיטניום כחול, טיטניום שחור, טיטניום טבעי</td></tr>
+                <tr><th>קיבולת סוללה משוערת</th><td>4422 mAh</td></tr>
+                <tr><th>טעינה אלחוטית</th><td>MagSafe ו-Qi2</td></tr>
+                <tr><th>יכולת הקלטת וידאו</th><td>4K עד 60fps בפורמט ProRes</td></tr>
+                <tr><th>רמקולים</th><td>סטריאופוניים</td></tr>
+                <tr><th>שורה אחרונה לבדיקת גלילה</th><td>תוכן ארוך במיוחד לבדיקת הגלילה.</td></tr>
+            </table>
+            <div style="margin-top: 30px; text-align: center; color: var(--text-muted); font-size: 14px;">
+                *נתונים טכניים עשויים להשתנות מעט בין דגמים שונים.
+            </div>
+        `;
+    }
+
+    // ----------------------------------------------------
+    // RENDER LOGIC 
+    // ----------------------------------------------------
+    function renderInventory() {
+      grid.innerHTML = inventory.map(item => `
+        <div class="device-card" onclick="openModal(${item.id})">
+          <div class="card-image-wrapper">
+             <img src="${item.image}" alt="${item.model} ${item.color}" loading="lazy">
+          </div>
+          <div class="card-content">
+            <div>
+                <h3 class="device-name">${item.model}</h3>
+                
+                <div class="detail-row">
+                    <div class="detail-item">
+                        <span class="color-dot" style="background-color: ${item.colorHex}"></span>
+                        ${item.color}
+                    </div>
+                    <div class="detail-item ${getBatteryColorClass(item.batteryHealth)}">
+                        <i class="fa-solid fa-battery-full"></i>
+                        ${item.batteryHealth}%
+                    </div>
+                    <div class="detail-item">
+                        <i class="fa-solid fa-hard-drive"></i>
+                        ${item.storage} GB
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag">${item.price.toLocaleString()} ₪</span>
+              <span class="buy-text">פרטים נוספים <i class="fa-solid fa-arrow-left"></i></span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ----------------------------------------------------
+    // MODAL LOGIC 
+    // ----------------------------------------------------
+    function openModal(itemId) {
+      const item = inventory.find(i => i.id === itemId);
+      if (!item) return;
+
+      // 1. Populate the form and hidden field
+      document.getElementById('selectedDeviceId').value = `${item.model} - ${item.color} (${item.storage}GB, ${item.batteryHealth}%)`;
+      formSubtitle.textContent = `${item.model} - ${item.color}`;
+      
+      // 2. Build the Product Hero section (reverted to image)
+      const heroContent = `
+          <img 
+              src="${item.image}"
+              alt="${item.model} ${item.color}"
+              class="modal-product-image">
+          <h3 class="modal-product-name">${item.model}</h3>
+          <span class="modal-product-price">${item.price.toLocaleString()} ₪</span>
+      `;
+
+      // 3. Inject Content to sections
+      document.getElementById('modalProductHero').innerHTML = heroContent;
+      document.getElementById('overviewSection').innerHTML = getOverviewHtml(item);
+      document.getElementById('specsSection').innerHTML = getSpecsTableHtml(item);
+      
+      // 4. Open Modal and reset tabs to Overview
+      switchTab('overview');
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // ----------------------------------------------------
+    // FORM HANDLING (Unchanged)
+    // ----------------------------------------------------
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('userName').value;
+      const phone = document.getElementById('userPhone').value;
+      const city = document.getElementById('userCity').value;
+      const device = document.getElementById('selectedDeviceId').value; 
+
+      console.log(`Lead: Name=${name}, Phone=${phone}, City=${city}, Device=${device}`);
+      alert(`תודה ${name}, קיבלנו את הפנייה לגבי ${device}. ניצור קשר בהקדם.`);
+      
+      e.target.reset();
+      closeModal();
+    }
+
+    // ----------------------------------------------------
+    // THEME LOGIC (Unchanged)
+    // ----------------------------------------------------
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      if (html.getAttribute('data-theme') === 'light') {
+        html.removeAttribute('data-theme');
+        themeToggle.innerHTML = '☀️';
+      } else {
+        html.setAttribute('data-theme', 'light');
+        themeToggle.innerHTML = '🌙';
+      }
+    });
+
+    renderInventory();
+  </script>
+</body>
+</html>
